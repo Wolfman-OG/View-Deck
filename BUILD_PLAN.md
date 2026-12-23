@@ -3,7 +3,7 @@
 ## Goal
 
 A desktop app to browse and watch YouTube with one or several accounts, on
-Windows and Linux Mint 22, including touchscreen laptops.
+Windows and Linux Mint 21 and newer, including touchscreen laptops.
 
 ## Design
 

@@ -25,7 +25,7 @@ Section: video
 Priority: optional
 Architecture: amd64
 Maintainer: $MAINTAINER
-Depends: libc6 (>= 2.39), libegl1, libgl1, libfontconfig1, libdbus-1-3, libnss3, libnspr4, libxkbcommon0, libxkbcommon-x11-0, libxkbfile1, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0, libxcomposite1, libxdamage1, libxrandr2, libxtst6, libasound2 | libasound2t64
+Depends: libc6 (>= 2.35), libegl1, libgl1, libfontconfig1, libglib2.0-0 | libglib2.0-0t64, libdbus-1-3, libnss3, libnspr4, libxkbcommon0, libxkbcommon-x11-0, libxkbfile1, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0, libxcomposite1, libxdamage1, libxrandr2, libxtst6, libasound2 | libasound2t64
 Recommends: gnome-keyring
 Description: Desktop client built on YouTube API Services
  Browse subscriptions and playlists and watch videos with several accounts.

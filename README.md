@@ -65,7 +65,7 @@ a touchscreen. It is checked at startup and when you change the setting.
   so ads can show even with Premium, and views are not added to that account.
 - Some videos forbid embedding. The PyPI build of Qt WebEngine lacks H.264/AAC,
   so some videos or live streams may not play.
-- Linux builds target Mint 22 (Ubuntu 24.04 base). For Mint 21, change the runner
-  to an older base while GitHub still offers one.
+- Linux builds run in Ubuntu 22.04, for Mint 21 and newer. Ubuntu 22.04 leaves
+  standard support in 2027, so plan to move to a newer base.
 - Do not add downloading, ad blocking or background-only playback: the API terms
   forbid them.
