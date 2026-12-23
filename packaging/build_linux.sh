@@ -5,7 +5,7 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y python3 python3-venv binutils xvfb xauth \
+apt-get install -y python3 python3-venv libpython3.10 binutils xvfb xauth \
   libegl1 libgl1 libfontconfig1 libglib2.0-0 libdbus-1-3 libnss3 libnspr4 libasound2 \
   libxkbcommon0 libxkbcommon-x11-0 libxkbfile1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
   libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcomposite1 \
