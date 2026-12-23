@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+build/
+dist/
+*.spec
+assets/
+client_secret*.json
+viewdeck/client_config.json

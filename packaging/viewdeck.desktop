@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Viewdeck
+Comment=Watch and browse videos with multiple accounts
+Exec=/usr/bin/viewdeck
+Icon=viewdeck
+Terminal=false
+Categories=AudioVideo;Video;
+StartupWMClass=viewdeck
