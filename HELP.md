@@ -2,16 +2,31 @@
 
 The screenshots use sample accounts and videos.
 
-![Main window, light theme](docs/images/light.png)
+![Library, dark theme](docs/images/dark.png)
 
 ## Get started
 
-1. Choose **Add account**, accept the terms, and sign in using your browser.
-2. Allow access to YouTube when Google asks.
-3. Return to Viewdeck. Your subscriptions appear.
+Viewdeck opens on the YouTube website. You can search and watch without an
+account.
 
-If the app says it has no Google OAuth client, choose **Account > Import OAuth
-client file** and select the JSON file from Google Cloud.
+## Add an account
+
+1. Choose **Add account**, accept the terms, and sign in using your web browser.
+2. Allow access to YouTube when Google asks.
+3. Your subscriptions appear under **My library**.
+
+Google does not allow sign-in inside the YouTube page itself, so that page stays
+signed out.
+
+If the app says accounts are not set up, choose **Account > Import OAuth client
+file** and select the JSON file from Google Cloud.
+
+## Full screen
+
+- On the YouTube page, use the video player's full-screen button.
+- Under **My library**, use **Full screen** or **F11** to fill the screen with the
+  video.
+- Press **Esc** to leave full screen.
 
 ## Accounts
 
@@ -19,18 +34,19 @@ Use **Add account** again for each extra account. Pick one in the **Account** bo
 to switch. **Account > Sign out of current account** removes it and revokes
 access.
 
-## Find and watch
+## My library
 
 - The sidebar shows Subscriptions, Playlists, Liked videos and Popular.
 - Type in the search box and press Enter.
 - Select a channel or playlist to open it, and **Back** to return.
 - Select a video to play it. **Load more** shows the next results.
+- **YouTube** returns to the website.
 
 ## Themes
 
-Choose **View > System, Light** or **Dark theme**.
+Choose **View > Dark** (default), **Light** or **System theme**.
 
-![Dark theme](docs/images/dark.png)
+![Light theme](docs/images/light.png)
 
 ![View menu](docs/images/view-menu.png)
 
@@ -53,9 +69,8 @@ controls, wider dividers and swipe scrolling.
 
 ## Limits
 
-There is no personalised Home feed. The player is not signed in to your selected
-account, so ads may appear even with Premium. Full-screen video is not yet
-supported.
+The YouTube page and the library player are not signed in to your account, so
+there is no personalised Home feed and ads may appear even with Premium.
 
 ## Contact
 

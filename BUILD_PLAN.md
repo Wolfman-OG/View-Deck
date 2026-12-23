@@ -12,7 +12,8 @@ Windows and Linux Mint 21 and newer, including touchscreen laptops.
 | Language and GUI | Python 3.13, PySide6 |
 | Sign-in | OAuth 2.0 in the system browser, loopback redirect and PKCE |
 | Data | YouTube Data API v3, read-only |
-| Playback | Official embedded player in Qt WebEngine |
+| Guest watching | youtube.com in Qt WebEngine, signed out |
+| Library playback | Official embedded player |
 | Secrets | Refresh tokens in the system keyring |
 | Packaging | PyInstaller, then Inno Setup (`.exe`) and `dpkg-deb` (`.deb`) |
 | Build server | GitHub Actions |
@@ -26,6 +27,7 @@ Windows and Linux Mint 21 and newer, including touchscreen laptops.
 | `viewdeck/auth.py` | Sign-in, token refresh, revocation |
 | `viewdeck/accounts.py` | Account list and tokens |
 | `viewdeck/api.py` | API calls and result clean-up |
+| `viewdeck/web.py` | The youtube.com view |
 | `viewdeck/player.py` | Embedded player |
 | `viewdeck/theme.py` | System, light and dark themes |
 | `viewdeck/touch.py` | Touch detection and layout |
@@ -47,7 +49,9 @@ thread, the UI shows it, and a selected video opens in `player`.
 - [ ] Test sign-in and playback with a real Google account
 - [ ] Run the GitHub workflow and test the Windows installer
 - [ ] Test on a Linux Mint laptop and a touchscreen
-- [ ] Full-screen video
+- [x] Watch without an account
+- [x] Dark TV-style look
+- [x] Full screen, Esc to exit
 
 ## Before public release
 

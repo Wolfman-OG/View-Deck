@@ -5,18 +5,20 @@ from urllib.parse import quote_plus
 
 import requests
 from PySide6.QtCore import QSize, Qt, QUrl
+from PySide6.QtWebEngineCore import QWebEnginePage
 from PySide6.QtGui import (
     QAction, QActionGroup, QDesktopServices, QIcon, QKeySequence, QPixmap, QShortcut)
 from PySide6.QtWidgets import (
     QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMessageBox, QProgressDialog, QPushButton,
-    QSplitter, QVBoxLayout, QWidget)
+    QSplitter, QStackedWidget, QVBoxLayout, QWidget)
 
 from . import APP_NAME, __version__, auth, config, theme, touch, workers
 from .accounts import AccountStore
 from .api import ApiError, YouTube
 from .helpview import HelpDialog
 from .player import Player
+from .web import YouTubeSite
 
 TERMS = "https://www.youtube.com/t/terms"
 PRIVACY = "http://www.google.com/policies/privacy"
@@ -33,7 +35,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.app = app
         self.store = store or AccountStore()
-        self.theme_choice = config.load_settings().get("theme", "system")
+        self.theme_choice = config.load_settings().get("theme", "dark")
         self.generation = 0      # discards results that arrive after navigation
         self.loader = None       # loader(page_token) -> (items, next_token)
         self.next_token = None
@@ -41,14 +43,25 @@ class MainWindow(QMainWindow):
         self.view_id = 0         # changes whenever the list is cleared
         self.touch_mode = config.load_settings().get("touch", "auto")
         self.last_opened = (None, 0.0)
+        self.full_view = None    # the web view that is filling the screen
         self.setWindowTitle(APP_NAME)
         self.resize(1200, 720)
         self._build_menu()
         self._build_layout()
         self._apply_touch()
         app.styleHints().colorSchemeChanged.connect(
-            lambda *_: theme.apply(app, self.theme_choice))
+            lambda *_: self.theme_choice == "system" and theme.apply(app, "system"))
+        for view in (self.site, self.player):
+            view.page().fullScreenRequested.connect(
+                lambda request, v=view: self._page_full_screen(request, v))
+        # Enabled only in full screen, so Esc behaves normally the rest of the time.
+        self.escape = QShortcut(QKeySequence(Qt.Key_Escape), self)
+        self.escape.setContext(Qt.ApplicationShortcut)
+        self.escape.setEnabled(False)
+        self.escape.activated.connect(self.leave_full_screen)
         self._refresh_accounts()
+        self.show_site()
+        self.site.home()
 
     # ---- layout ---------------------------------------------------------
     def _build_menu(self):
@@ -59,6 +72,10 @@ class MainWindow(QMainWindow):
         account.addAction("Import OAuth client file…", self.import_client)
 
         view = self.menuBar().addMenu("&View")
+        action = view.addAction("Full screen", self.toggle_full_screen)
+        action.setShortcut(QKeySequence("F11"))
+        self.addAction(action)  # keeps F11 working while the menu bar is hidden
+        view.addSeparator()
         group = QActionGroup(self)
         for name in theme.THEMES:
             action = QAction(name.title() + " theme", self, checkable=True)
@@ -90,22 +107,37 @@ class MainWindow(QMainWindow):
         add.clicked.connect(self.add_account)
         self.search_box = QLineEdit(placeholderText="Search videos")
         self.search_box.returnPressed.connect(self.search)
-        top = QHBoxLayout()
-        top.addWidget(self.search_box, 1)
-        top.addWidget(QLabel("Account:"))
+        self.site_button = QPushButton("YouTube", checkable=True)
+        self.site_button.clicked.connect(self.show_site)
+        self.library_button = QPushButton("My library", checkable=True)
+        self.library_button.clicked.connect(self.show_library)
+        site_back = QPushButton("\u2190")
+        site_back.setToolTip("Back")
+        home = QPushButton("Home")
+        full = QPushButton("Full screen")
+        full.clicked.connect(self.toggle_full_screen)
+        self.top_bar = QWidget()
+        top = QHBoxLayout(self.top_bar)
+        top.setContentsMargins(0, 0, 0, 0)
+        for widget in (self.site_button, self.library_button, site_back, home):
+            top.addWidget(widget)
+        top.addStretch(1)
         top.addWidget(self.account_box)
         top.addWidget(add)
+        top.addWidget(full)
+        self.browser_buttons = (site_back, home)
 
         self.nav = QListWidget()
         self.nav.addItems(SECTIONS)
-        self.nav.setMaximumWidth(170)
+        self.nav.setMaximumWidth(190)
         self.nav.itemClicked.connect(lambda i: self.open_section(i.text()))
 
         self.back = QPushButton("Back")
         self.back.clicked.connect(self.go_back)
         self.heading = QLabel()
+        self.heading.setObjectName("heading")
         self.results = QListWidget()
-        self.results.setIconSize(QSize(160, 90))
+        self.results.setIconSize(QSize(208, 117))
         self.results.setWordWrap(True)
         self.results.setSpacing(2)
         # Not itemActivated as well: a double-click or double-tap would open twice.
@@ -119,9 +151,10 @@ class MainWindow(QMainWindow):
                     lambda v=view, h=handler: v.currentItem() and h(v.currentItem()))
         self.more = QPushButton("Load more")
         self.more.clicked.connect(self.load_more)
-        middle = QWidget()
+        middle = self.middle = QWidget()
         column = QVBoxLayout(middle)
         column.setContentsMargins(0, 0, 0, 0)
+        column.addWidget(self.search_box)
         row = QHBoxLayout()
         row.addWidget(self.back)
         row.addWidget(self.heading, 1)
@@ -143,19 +176,98 @@ class MainWindow(QMainWindow):
         split.setChildrenCollapsible(False)
         for widget in (self.nav, middle, right):
             split.addWidget(widget)
-        split.setSizes([150, 450, 600])
+        split.setSizes([170, 480, 600])
         split.setStretchFactor(2, 1)
 
-        legal = QLabel("Uses YouTube API Services · " + link(TERMS, "YouTube Terms") + " · "
+        legal = self.legal = QLabel("Uses YouTube API Services · " + link(TERMS, "YouTube Terms") + " · "
                        + link(PRIVACY, "Google Privacy Policy"))
         legal.setOpenExternalLinks(True)
 
+        self.site = YouTubeSite()
+        self.site.signin_requested.connect(self.signin_from_site)
+        site_back.clicked.connect(self.site.back)
+        home.clicked.connect(self.site.home)
+        self.pages = QStackedWidget()
+        self.pages.addWidget(self.site)
+        self.pages.addWidget(split)
+
         central = QWidget()
-        layout = QVBoxLayout(central)
-        layout.addLayout(top)
-        layout.addWidget(split, 1)
+        layout = self.central_layout = QVBoxLayout(central)
+        layout.addWidget(self.top_bar)
+        layout.addWidget(self.pages, 1)
         layout.addWidget(legal)
         self.setCentralWidget(central)
+
+    # ---- pages and full screen ------------------------------------------------
+    def show_site(self):
+        self.player.stop()
+        self.pages.setCurrentWidget(self.site)
+        self._mark_page()
+
+    def show_library(self):
+        if not self.store.active:
+            self._mark_page()
+            self.add_account()
+            return
+        self.site.page().runJavaScript(
+            "document.querySelectorAll('video').forEach(v => v.pause())")
+        self.pages.setCurrentIndex(1)
+        self._mark_page()
+        if self.loader is None:
+            self.nav.setCurrentRow(0)
+            self.open_section(SECTIONS[0])
+
+    def _mark_page(self):
+        on_site = self.pages.currentWidget() is self.site
+        self.site_button.setChecked(on_site)
+        self.library_button.setChecked(not on_site)
+        for button in self.browser_buttons:
+            button.setVisible(on_site)
+
+    def signin_from_site(self):
+        answer = QMessageBox.question(self, APP_NAME, (
+            "Google does not allow sign-in inside this window. Add your account through "
+            "your web browser instead? It appears under My library."))
+        if answer == QMessageBox.Yes:
+            self.add_account()
+
+    def toggle_full_screen(self):
+        if self.full_view:
+            self.leave_full_screen()
+        else:
+            self.enter_full_screen(self.pages.currentWidget() is self.site
+                                   and self.site or self.player)
+
+    def enter_full_screen(self, view):
+        if self.full_view:
+            return
+        self.full_view = view
+        self.escape.setEnabled(True)
+        self.was_maximized = self.isMaximized()
+        for widget in (self.menuBar(), self.top_bar, self.legal, self.nav, self.middle,
+                       self.now_playing, self.statusBar()):
+            widget.hide()
+        self.central_layout.setContentsMargins(0, 0, 0, 0)
+        self.showFullScreen()
+
+    def leave_full_screen(self):
+        view, self.full_view = self.full_view, None
+        if not view:
+            return
+        self.escape.setEnabled(False)
+        view.page().triggerAction(QWebEnginePage.ExitFullScreen)
+        for widget in (self.menuBar(), self.top_bar, self.legal, self.nav, self.middle,
+                       self.now_playing):
+            widget.show()
+        self.central_layout.setContentsMargins(9, 9, 9, 9)
+        self.showMaximized() if self.was_maximized else self.showNormal()
+
+    def _page_full_screen(self, request, view):
+        request.accept()
+        if request.toggleOn():
+            self.enter_full_screen(view)
+        else:
+            self.leave_full_screen()
 
     # ---- touch -------------------------------------------------------------
     def set_touch_mode(self, mode):
@@ -165,12 +277,12 @@ class MainWindow(QMainWindow):
 
     def _apply_touch(self):
         on = self.touched = touch.enabled(self.touch_mode)
-        self.app.setStyleSheet(touch.STYLE if on else "")
+        self.app.setStyleSheet(theme.STYLE + (touch.STYLE if on else ""))
         self.split.setHandleWidth(18 if on else 5)
         for view in (self.nav, self.results):
             touch.set_scrolling(view, on)
         touch.set_row_height(self.nav, 52 if on else None)
-        self.nav.setMaximumWidth(200 if on else 170)
+        self.nav.setMaximumWidth(220 if on else 190)
 
     # ---- settings and about ----------------------------------------------
     def set_theme(self, choice):
@@ -206,8 +318,9 @@ class MainWindow(QMainWindow):
         client = config.load_client()
         if not client:
             QMessageBox.information(self, APP_NAME, (
-                "This build has no Google OAuth client. Use Account → Import OAuth client "
-                "file (see the README)."))
+                "Accounts are not set up in this build yet. You can keep watching without "
+                "one.\n\nTo enable accounts, use Account → Import OAuth client file "
+                "(see the README)."))
             return
         consent = QMessageBox(self)
         consent.setWindowTitle("Sign in with Google")
@@ -240,6 +353,7 @@ class MainWindow(QMainWindow):
                                      f"The system keyring is unavailable:\n{exc}")
                 return
             self._refresh_accounts()
+            self.show_library()
 
         workers.run(lambda: auth.sign_in(client, cancelled), done)
 
@@ -274,12 +388,13 @@ class MainWindow(QMainWindow):
         for account in self.store.accounts:
             self.account_box.addItem(f"{account['name']} ({account['email']})", account["id"])
         self.account_box.setCurrentIndex(self.account_box.findData(self.store.active_id))
+        self.account_box.setVisible(bool(self.store.accounts))
         self._reset_view()
-        if self.store.active:
+        if not self.store.active:
+            self.show_site()
+        elif self.pages.currentIndex() == 1:
             self.nav.setCurrentRow(0)
             self.open_section(SECTIONS[0])
-        else:
-            self.heading.setText("Add an account to begin.")
 
     # ---- browsing ----------------------------------------------------------
     def _reset_view(self):

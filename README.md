@@ -1,7 +1,7 @@
 # Viewdeck
 
-A Python (PySide6) desktop app for browsing and watching YouTube with several
-accounts, using the official API. Installers: Windows `.exe`, Linux `.deb`.
+A Python (PySide6) desktop app for YouTube. It opens on youtube.com with no
+account needed; added accounts get a library view using the official API. Installers: Windows `.exe`, Linux `.deb`.
 
 See [HELP.md](HELP.md), [BUILD_PLAN.md](BUILD_PLAN.md), [LICENSE](LICENSE) and
 [THIRD_PARTY.md](THIRD_PARTY.md).

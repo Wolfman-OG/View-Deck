@@ -7,6 +7,10 @@ http://www.google.com/policies/privacy.
 What the app accesses: your Google name and email, and read-only YouTube data
 (subscriptions, playlists, liked videos, search results).
 
+The YouTube page: the app shows youtube.com, signed out. YouTube stores cookies
+and collects data as it would in a web browser. Those cookies are kept in the
+app's settings folder.
+
 What is stored on your computer: name, email and account ID in the app's settings
 folder; sign-in tokens in your system keyring; your theme choice. The YouTube
 lists shown in the app are not saved to disk.

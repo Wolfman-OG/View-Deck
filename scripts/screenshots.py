@@ -13,7 +13,10 @@ from PySide6.QtCore import QBuffer, QByteArray, QPoint, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QApplication, QMenu
 
-from viewdeck import theme, ui
+from viewdeck import theme, ui, web
+
+# A stand-in page: screenshots must not depend on the network.
+web.HOME = "data:text/html,<body style='background:%230f0f0f;color:white'><h2>youtube.com loads here</h2>"
 
 OUT = ROOT / "docs" / "images"
 TITLES = ["Sample: Python basics", "Sample: Desk setup tour", "Sample: Cooking at home",
@@ -54,10 +57,12 @@ def main():
     window = ui.MainWindow(app, Store())
     window.resize(1100, 660)
     window.show()
+    window.pages.setCurrentIndex(1)
+    window._mark_page()
     items = [{"kind": "video", "id": f"sample0000{i}", "title": title,
               "subtitle": "Sample channel", "thumb": COLORS[i]}
              for i, title in enumerate(TITLES)]
-    shots = [("light", "light", "off"), ("dark", "dark", "off"), ("touch", "light", "on")]
+    shots = [("light", "light", "off"), ("dark", "dark", "off"), ("touch", "dark", "on")]
 
     def next_shot():
         if not shots:
