@@ -2,58 +2,36 @@
 
 ## Goal
 
-A desktop app to browse and watch YouTube with one or several accounts, on
-Windows and Linux Mint 22, including touchscreen laptops.
+YouTube as a desktop app on Windows and Linux Mint 21 and newer, with a TV look,
+accounts inside the app, and touchscreen support.
 
 ## Design
 
-| Part | Choice |
-|---|---|
-| Language and GUI | Python 3.13, PySide6 |
-| Sign-in | OAuth 2.0 in the system browser, loopback redirect and PKCE |
-| Data | YouTube Data API v3, read-only |
-| Playback | Official embedded player in Qt WebEngine |
-| Secrets | Refresh tokens in the system keyring |
-| Packaging | PyInstaller, then Inno Setup (`.exe`) and `dpkg-deb` (`.deb`) |
-| Build server | GitHub Actions |
+A PySide6 window with Qt WebEngine loads `youtube.com/tv` and identifies itself
+as a TV app, as VacuumTube does. YouTube's TV interface provides code sign-in,
+account switching and arrow-key navigation. No Google API setup is needed.
 
 ## Program outline
 
 | File | Job |
 |---|---|
-| `run.py` | Starts the app |
-| `viewdeck/ui.py` | Main window, navigation, account switching |
-| `viewdeck/auth.py` | Sign-in, token refresh, revocation |
-| `viewdeck/accounts.py` | Account list and tokens |
-| `viewdeck/api.py` | API calls and result clean-up |
-| `viewdeck/player.py` | Embedded player |
-| `viewdeck/theme.py` | System, light and dark themes |
-| `viewdeck/touch.py` | Touch detection and layout |
-| `viewdeck/helpview.py` | In-app help window |
-| `viewdeck/config.py` | Settings and OAuth client |
-| `viewdeck/workers.py` | Background tasks |
+| `run.py` | Starts the app; `--smoke-test` for CI |
+| `viewdeck/ui.py` | Window, menus, full screen |
+| `viewdeck/tv.py`, `tv.js` | TV identity and additions to the page |
+| `viewdeck/external.py` | Opens links in the system browser |
+| `viewdeck/theme.py`, `touch.py` | Look and touch layout |
+| `viewdeck/helpview.py`, `config.py` | Help window and settings |
 
-Flow: the UI asks `accounts` for a token, `api` fetches a list on a background
-thread, the UI shows it, and a selected video opens in `player`.
+## To test on real YouTube
 
-## Status
-
-- [x] Multiple accounts and switching
-- [x] Subscriptions, playlists, liked, popular, search
-- [x] Light and dark themes
-- [x] Touch mode, automatic with manual override
-- [x] Help, licence and privacy policy files
-- [x] Unit tests; `.deb` built and launched on Ubuntu 24.04
-- [ ] Test sign-in and playback with a real Google account
-- [ ] Run the GitHub workflow and test the Windows installer
-- [ ] Test on a Linux Mint laptop and a touchscreen
-- [ ] Full-screen video
+- [ ] Home screen loads and video plays
+- [ ] Code sign-in, account switching, still signed in after restart
+- [ ] Arrow keys, F11 and Esc
+- [ ] Windows installer
+- [ ] Touchscreen laptop
 
 ## Before public release
 
-- [ ] Google OAuth verification (homepage, hosted privacy policy, domain)
-- [ ] YouTube API audit and quota increase
-- [ ] "Developed with YouTube" logo
-- [x] Contact email in `PRIVACY.md`
-- [ ] Your own `APP_ID` in `viewdeck/__init__.py`
 - [ ] Third-party licence texts (see `THIRD_PARTY.md`)
+- [ ] Decide whether the unofficial TV method is acceptable: it may breach
+      YouTube's terms

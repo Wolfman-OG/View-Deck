@@ -1,24 +1,19 @@
 Viewdeck Privacy Policy
 
-Viewdeck uses YouTube API Services. By using it you agree to the YouTube Terms of
-Service (https://www.youtube.com/t/terms). Google's Privacy Policy is at
-http://www.google.com/policies/privacy.
+Viewdeck shows youtube.com's TV interface inside the app. By using YouTube you
+agree to the YouTube Terms of Service (https://www.youtube.com/t/terms).
+Google's Privacy Policy is at http://www.google.com/policies/privacy.
 
-What the app accesses: your Google name and email, and read-only YouTube data
-(subscriptions, playlists, liked videos, search results).
+You sign in by entering a code on Google's own page. Viewdeck does not see your
+password, and sends nothing to the developer.
 
-What is stored on your computer: name, email and account ID in the app's settings
-folder; sign-in tokens in your system keyring; your theme choice. The YouTube
-lists shown in the app are not saved to disk.
+Stored on your computer, in Viewdeck's settings folder: your settings, and the
+data YouTube saves (cookies and other browser data, including what keeps you
+signed in). Protect that folder as you would a browser profile.
 
-The embedded YouTube player may store or read cookies and collect data as
-described in Google's Privacy Policy, and may show advertisements.
-
-Sharing: the app sends nothing to the developer or to third parties. It talks to
-Google and YouTube.
-
-Deleting your data: "Account > Sign out of current account" deletes the local
-data for that account and revokes access. You can also revoke access at
+To remove an account, sign out inside YouTube. To erase everything, close
+Viewdeck and delete the settings folder (~/.config/viewdeck on Linux,
+%APPDATA%\Viewdeck on Windows). You can also end access at
 https://security.google.com/settings/security/permissions.
 
 Contact: oniel_cole@yahoo.com

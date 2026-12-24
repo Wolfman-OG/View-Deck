@@ -1,61 +1,60 @@
 # Viewdeck help
 
-The screenshots use sample accounts and videos.
+![Viewdeck, dark theme](docs/images/dark.png)
 
-![Main window, light theme](docs/images/light.png)
+The screenshots show a placeholder where YouTube's screen appears.
 
-## Get started
+Viewdeck shows YouTube's TV screen in its own window. No other browser is needed.
 
-1. Choose **Add account**, accept the terms, and sign in using your browser.
-2. Allow access to YouTube when Google asks.
-3. Return to Viewdeck. Your subscriptions appear.
+## Watch
 
-If the app says it has no Google OAuth client, choose **Account > Import OAuth
-client file** and select the JSON file from Google Cloud.
+Viewdeck opens YouTube when it starts. You can browse and watch without an
+account; if YouTube asks who is watching, choose the guest option.
 
-## Accounts
+## Sign in
 
-Use **Add account** again for each extra account. Pick one in the **Account** box
-to switch. **Account > Sign out of current account** removes it and revokes
-access.
+1. In YouTube's side menu, select **Sign in**. A code appears.
+2. On your phone, scan the QR code if one is shown. Or choose
+   **Account > Open the sign-in code page in my browser**.
+3. Enter the code and approve.
 
-## Find and watch
+Viewdeck signs in within a few seconds and stays signed in.
 
-- The sidebar shows Subscriptions, Playlists, Liked videos and Popular.
-- Type in the search box and press Enter.
-- Select a channel or playlist to open it, and **Back** to return.
-- Select a video to play it. **Load more** shows the next results.
+## More accounts
 
-## Themes
+Select your profile picture or the accounts entry in YouTube's side menu to add
+another account or switch between them.
 
-Choose **View > System, Light** or **Dark theme**.
+## Controls
 
-![Dark theme](docs/images/dark.png)
+| Action | Keyboard | Mouse |
+|---|---|---|
+| Move | Arrow keys | Wheel |
+| Select | Enter | Left click |
+| Back | Esc or Backspace | Right click |
+| Full screen on/off | F11 (Esc also leaves) | View menu |
+| Reload | F5 | View menu |
 
-![View menu](docs/images/view-menu.png)
+In full screen, **Esc** leaves full screen. Press it again to go back.
 
-## Touchscreens
+## Themes and touch
 
-**View > Touch mode** offers Automatic, On and Off. The touch layout has larger
-controls, wider dividers and swipe scrolling.
+**View > Dark**, **Light** or **System theme** changes Viewdeck's menus and
+dialogs. YouTube's TV screen is always dark.
+
+**View > Touch mode** adds on-screen arrow, **OK** and **Back** buttons.
+Automatic turns them on if a touchscreen is found.
+
+![Light theme](docs/images/light.png)
 
 ![Touch mode](docs/images/touch.png)
 
-## Problems
+## If something goes wrong
 
-| Problem | What to do |
-|---|---|
-| Sign-in expired | Add the account again. Test-mode sign-ins last 7 days |
-| Search limit used up | Search on youtube.com when the app offers it |
-| Video will not play | The owner may block embedding, or the format is unsupported |
-| Keyring unavailable (Linux) | Install and unlock `gnome-keyring` |
-| Windows SmartScreen warning | Choose **More info**, then **Run anyway** |
-
-## Limits
-
-There is no personalised Home feed. The player is not signed in to your selected
-account, so ads may appear even with Premium. Full-screen video is not yet
-supported.
+- **The screen stays blank or says the browser is not supported:** press F5. If
+  it continues, YouTube may have changed what it accepts. Please report it.
+- **A video will not play:** some videos, including some live streams, use
+  formats this build does not include.
 
 ## Contact
 

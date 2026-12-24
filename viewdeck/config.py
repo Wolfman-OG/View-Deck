@@ -1,4 +1,4 @@
-"""Paths, settings and the Google OAuth client configuration."""
+"""Paths and settings."""
 import json
 import os
 import sys
@@ -30,33 +30,6 @@ def write_json(path: Path, value) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(value, indent=2), encoding="utf-8")
     tmp.replace(path)
-
-
-def parse_client(raw) -> dict:
-    """Accept Google's downloaded client_secret JSON or a flat dictionary."""
-    if not isinstance(raw, dict):
-        raise ValueError("Not an OAuth client file.")
-    raw = raw.get("installed", raw)
-    if "web" in raw:
-        raise ValueError("This is a Web client. Create a 'Desktop app' OAuth client instead.")
-    if not raw.get("client_id"):
-        raise ValueError("The file has no client_id.")
-    return {"client_id": raw["client_id"], "client_secret": raw.get("client_secret", "")}
-
-
-def load_client():
-    """User-imported file first, then the one baked in at build time."""
-    for path in (data_dir() / "client.json", Path(__file__).with_name("client_config.json")):
-        try:
-            return parse_client(read_json(path, None))
-        except ValueError:
-            continue
-    return None
-
-
-def import_client(source: str) -> None:
-    client = parse_client(read_json(Path(source), None))
-    write_json(data_dir() / "client.json", client)
 
 
 def load_settings() -> dict:
