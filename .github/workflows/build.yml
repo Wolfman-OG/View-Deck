@@ -51,6 +51,16 @@ jobs:
           python scripts/make_icons.py
           python scripts/build.py
 
+      - name: Check the bundled app starts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          QTWEBENGINE_CHROMIUM_FLAGS: --disable-gpu
+        run: |
+          $app = Start-Process dist\Viewdeck\Viewdeck.exe -ArgumentList '--smoke-test' -PassThru
+          if (-not $app.WaitForExit(120000)) { $app.Kill(); throw "Smoke test timed out" }
+          if ($app.ExitCode -ne 0) { throw "Smoke test failed with $($app.ExitCode)" }
+
       - name: Build Windows installer
         if: runner.os == 'Windows'
         shell: pwsh

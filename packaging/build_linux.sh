@@ -23,6 +23,6 @@ python scripts/make_icons.py
 python scripts/build.py
 bash packaging/build_deb.sh "$VERSION"
 
-# The browser is only recommended; CI does not need it.
+# The smoke test runs as root in a container, where Chromium's sandbox cannot.
 apt-get install -y --no-install-recommends ./dist/installers/*.deb
-timeout 90 xvfb-run -a viewdeck --smoke-test
+QTWEBENGINE_CHROMIUM_FLAGS=--no-sandbox timeout 120 xvfb-run -a viewdeck --smoke-test

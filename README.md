@@ -1,17 +1,16 @@
 # Viewdeck
 
-A small Python (PySide6) app that opens YouTube in its own window, with a
-separate browser profile for each account. Installers: Windows `.exe`, Linux
-`.deb` (Mint 21 and newer).
+A Python (PySide6) app that shows YouTube's TV interface in its own window:
+sign in with a code, switch accounts, browse with arrow keys, watch full screen.
+Installers: Windows `.exe`, Linux `.deb` (Mint 21 and newer).
 
-No Google Cloud project, API key or secrets are needed.
+No other browser, Google Cloud project, API key or secrets are needed.
 
-See [HELP.md](HELP.md), [BUILD_PLAN.md](BUILD_PLAN.md), [LICENSE](LICENSE) and
-[THIRD_PARTY.md](THIRD_PARTY.md).
+The method comes from [VacuumTube](https://github.com/shy1132/VacuumTube). It is
+unofficial: YouTube can change or block it at any time.
 
-## Requirement
-
-Chromium, Google Chrome or Microsoft Edge.
+See [HELP.md](HELP.md), [BUILD_PLAN.md](BUILD_PLAN.md), [PRIVACY.md](PRIVACY.md),
+[LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Run from source
 
@@ -24,7 +23,7 @@ Chromium, Google Chrome or Microsoft Edge.
 
 Each push to `main` or a pull request builds both installers (Actions tab,
 "Artifacts"). To publish a release, set `__version__` in `viewdeck/__init__.py`,
-then push a matching tag such as `v0.2.0`.
+then push a matching tag such as `v0.3.0`.
 
 The unsigned Windows installer shows a SmartScreen warning ("More info" >
 "Run anyway").

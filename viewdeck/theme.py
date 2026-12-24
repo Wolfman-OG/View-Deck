@@ -12,21 +12,13 @@ _COLORS = {
 }
 
 STYLE = """
-QListWidget { border: none; outline: none; font-size: 15px; }
-QListWidget::item { border-radius: 14px; padding: 6px 10px; }
-QListWidget::item:hover { background: palette(button); }
-QListWidget::item:selected { background: palette(highlight); color: palette(highlighted-text); }
+QMenuBar { font-size: 14px; }
+QMenu::item:selected { background: palette(highlight); color: palette(highlighted-text); }
 QPushButton { background: palette(button); border: 2px solid transparent;
               border-radius: 14px; padding: 3px 16px; min-height: 22px; }
 QPushButton:hover { border-color: palette(text); }
 QPushButton:focus { border-color: %s; }
-QPushButton:checked { background: palette(highlight); color: palette(highlighted-text); }
-QLineEdit, QComboBox { background: palette(button); border: 2px solid transparent;
-                       border-radius: 14px; padding: 3px 12px; min-height: 22px; }
-QLineEdit:focus, QComboBox:focus { border-color: %s; }
-QLabel#heading { font-size: 20px; font-weight: bold; }
-QSplitter::handle { background: transparent; }
-""" % (ACCENT, ACCENT)
+""" % ACCENT
 
 
 def resolve(choice, app):

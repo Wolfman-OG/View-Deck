@@ -1,34 +1,91 @@
-"""The Viewdeck window: choose an account and open YouTube."""
-from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QShortcut
-from PySide6.QtWidgets import (
-    QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow,
-    QMessageBox, QPushButton, QVBoxLayout, QWidget)
+"""The Viewdeck window: YouTube's TV interface, inside the app."""
+from PySide6.QtCore import Qt, QUrl
+from PySide6.QtGui import QAction, QActionGroup, QColor, QKeySequence, QShortcut
+from PySide6.QtWebEngineCore import (
+    QWebEnginePage, QWebEngineProfile, QWebEngineScript, QWebEngineSettings)
+from PySide6.QtWebEngineWidgets import QWebEngineView
+from PySide6.QtWidgets import QMainWindow, QMessageBox
 
-from . import APP_NAME, __version__, browser, config, theme, touch
+from . import APP_NAME, __version__, config, external, theme, touch, tv
 from .helpview import HelpDialog
-from .profiles import GUEST, Profiles
 
-NO_BROWSER = ("Viewdeck needs Chromium, Google Chrome or Microsoft Edge to show YouTube.\n\n"
-              "On Linux Mint, install Chromium with:\n  sudo apt install chromium")
+
+def make_profile(parent) -> QWebEngineProfile:
+    """A saved browser profile, so accounts stay signed in."""
+    profile = QWebEngineProfile("tv", parent)
+    profile.setPersistentStoragePath(str(config.data_dir() / "tv"))
+    profile.setCachePath(str(config.data_dir() / "cache"))
+    profile.setPersistentCookiesPolicy(QWebEngineProfile.ForcePersistentCookies)
+    profile.setHttpUserAgent(tv.user_agent())
+    hints = profile.clientHints()
+    version = tv.COBALT.split("-")[0].rsplit(".", 1)[0]
+    hints.setFullVersionList({APP_NAME: version})
+    hints.setFullVersion(version)
+    hints.setPlatform("Starboard")
+    hints.setPlatformVersion("")
+    hints.setArch("x86")
+    hints.setBitness("64")
+    hints.setIsMobile(False)
+    hints.setIsWow64(False)
+    hints.setAllClientHintsEnabled(True)
+    hints.setModel("")
+    return profile
+
+
+class Page(QWebEnginePage):
+    def acceptNavigationRequest(self, url, kind, is_main_frame):
+        if not is_main_frame or tv.allowed_in_window(url.toString()):
+            return True
+        external.open_url(url.toString())
+        return False
+
+    def createWindow(self, _kind):
+        # Links that ask for a new window open in the system browser.
+        popup = QWebEnginePage(self.profile(), self)
+        popup.urlChanged.connect(
+            lambda url: (external.open_url(url.toString()), popup.deleteLater()))
+        return popup
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, app, profiles=None):
+    def __init__(self, app, profile=None):
         super().__init__()
         self.app = app
-        self.profiles = profiles or Profiles()
         settings = config.load_settings()
         self.theme_choice = settings.get("theme", "dark")
         self.touch_mode = settings.get("touch", "auto")
         self.setWindowTitle(APP_NAME)
-        self.resize(560, 520)
+        self.resize(1200, 720)
+
+        self.view = QWebEngineView()
+        self.page = Page(profile or make_profile(app), self.view)
+        self.page.setBackgroundColor(QColor("#0f0f0f"))
+        web = self.page.settings()
+        web.setAttribute(QWebEngineSettings.FullScreenSupportEnabled, True)
+        web.setAttribute(QWebEngineSettings.PlaybackRequiresUserGesture, False)
+        self.page.fullScreenRequested.connect(self._page_full_screen)
+        self.page.renderProcessTerminated.connect(lambda *_: self.page.load(QUrl(tv.TV_URL)))
+        self.view.setPage(self.page)
+        self.view.setContextMenuPolicy(Qt.NoContextMenu)
+        self.setCentralWidget(self.view)
+
         self._build_menu()
-        self._build_layout()
+        # Window shortcuts keep working while the menu bar is hidden in full screen.
+        self._shortcut("F11", self.toggle_full_screen)
+        self._shortcut("F5", self.go_home)
+        self._shortcut("F1", self.show_help)
+        # Off outside full screen, so Esc reaches YouTube as "back".
+        self.escape = self._shortcut("Esc", lambda: self.set_full_screen(False))
+        self.escape.setEnabled(False)
         self._apply_touch()
         app.styleHints().colorSchemeChanged.connect(
             lambda *_: self.theme_choice == "system" and theme.apply(app, "system"))
-        self.refresh()
+
+    def _shortcut(self, key, handler):
+        shortcut = QShortcut(QKeySequence(key), self)
+        shortcut.setContext(Qt.ApplicationShortcut)
+        shortcut.activated.connect(handler)
+        return shortcut
 
     def _choices(self, menu, labels, values, current, handler):
         group = QActionGroup(self)
@@ -41,99 +98,39 @@ class MainWindow(QMainWindow):
 
     def _build_menu(self):
         account = self.menuBar().addMenu("&Account")
-        account.addAction("Add account…", self.add_account)
-        account.addAction("Remove selected account", self.remove_account)
+        account.addAction("Open the sign-in code page in my browser",
+                          lambda: external.open_url(tv.SIGN_IN_URL))
         view = self.menuBar().addMenu("&View")
+        view.addAction("Full screen\tF11", self.toggle_full_screen)
+        view.addAction("Reload YouTube\tF5", self.go_home)
+        view.addSeparator()
         self._choices(view, [t.title() + " theme" for t in theme.THEMES], theme.THEMES,
                       self.theme_choice, self.set_theme)
         self._choices(view.addMenu("Touch mode"), ("Automatic", "On", "Off"), touch.MODES,
                       self.touch_mode, self.set_touch_mode)
         help_menu = self.menuBar().addMenu("&Help")
-        help_menu.addAction("Help", self.show_help).setShortcut(QKeySequence("F1"))
+        help_menu.addAction("Help\tF1", self.show_help)
         help_menu.addAction("About and privacy", self.about)
 
-    def _build_layout(self):
-        heading = QLabel("Who's watching?")
-        heading.setObjectName("heading")
-        self.list = QListWidget()
-        self.list.itemClicked.connect(self.open_selected)
-        for key in ("Return", "Enter"):
-            shortcut = QShortcut(QKeySequence(key), self.list)
-            shortcut.setContext(Qt.WidgetShortcut)
-            shortcut.activated.connect(lambda: self.open_selected(self.list.currentItem()))
-        add = QPushButton("Add account")
-        add.clicked.connect(self.add_account)
-        self.remove_button = QPushButton("Remove")
-        self.remove_button.clicked.connect(self.remove_account)
-        self.list.currentItemChanged.connect(
-            lambda item, _: self.remove_button.setEnabled(
-                bool(item) and item.data(Qt.UserRole) != GUEST["id"]))
-        buttons = QHBoxLayout()
-        buttons.addWidget(add)
-        buttons.addWidget(self.remove_button)
-        buttons.addStretch(1)
-        central = QWidget()
-        layout = QVBoxLayout(central)
-        layout.addWidget(heading)
-        layout.addWidget(self.list, 1)
-        layout.addLayout(buttons)
-        self.setCentralWidget(central)
+    def go_home(self):
+        self.page.load(QUrl(tv.TV_URL))
+        self.view.setFocus()
 
-    def refresh(self):
-        self.list.clear()
-        for profile in self.profiles.all():
-            item = QListWidgetItem(profile["name"])
-            item.setData(Qt.UserRole, profile["id"])
-            item.setSizeHint(QSize(0, 56))
-            self.list.addItem(item)
-            if profile["id"] == self.profiles.active_id:
-                self.list.setCurrentItem(item)
-        self.list.setFocus()
+    def toggle_full_screen(self):
+        self.set_full_screen(not self.isFullScreen())
 
-    def open_selected(self, item):
-        if item:
-            self.profiles.switch(item.data(Qt.UserRole))
-            self.open_youtube()
+    def set_full_screen(self, on):
+        if on:
+            self.showFullScreen()
+        else:
+            self.showNormal()
+        self.menuBar().setVisible(not on)
+        self.escape.setEnabled(on)
+        self.view.setFocus()
 
-    def open_youtube(self):
-        path = browser.find_browser()
-        if not path:
-            QMessageBox.warning(self, APP_NAME, NO_BROWSER)
-            return False
-        profile_id = self.profiles.active_id
-        dark = theme.resolve(self.theme_choice, self.app) == "dark"
-        try:
-            browser.launch(path, self.profiles.folder(profile_id), dark)
-        except OSError as exc:
-            QMessageBox.warning(self, APP_NAME, f"Could not start the browser:\n{exc}")
-            return False
-        self.statusBar().showMessage(
-            f"Opened YouTube as {self.profiles.get(profile_id)['name']}.", 5000)
-        return True
-
-    def add_account(self):
-        name, accepted = QInputDialog.getText(
-            self, "Add account",
-            "Name this account, then click Sign in on the YouTube window that opens:")
-        if not accepted or not name.strip():
-            return
-        self.profiles.add(name)
-        self.refresh()
-        self.open_youtube()
-
-    def remove_account(self):
-        item = self.list.currentItem()
-        if not item or item.data(Qt.UserRole) == GUEST["id"]:
-            return
-        question = (f"Remove {item.text()} from this computer? Close its YouTube window "
-                    "first. You will need to sign in again to use it.")
-        if QMessageBox.question(self, APP_NAME, question) != QMessageBox.Yes:
-            return
-        try:
-            self.profiles.remove(item.data(Qt.UserRole))
-        except OSError:
-            QMessageBox.warning(self, APP_NAME, "Close that account's YouTube window and retry.")
-        self.refresh()
+    def _page_full_screen(self, request):
+        request.accept()
+        self.set_full_screen(request.toggleOn())
 
     def set_theme(self, choice):
         self.theme_choice = choice
@@ -144,11 +141,20 @@ class MainWindow(QMainWindow):
         self.touch_mode = mode
         config.save_setting("touch", mode)
         self._apply_touch()
+        if self.page.url().host():
+            self.go_home()
 
     def _apply_touch(self):
         on = touch.enabled(self.touch_mode)
         self.app.setStyleSheet(theme.STYLE + (touch.STYLE if on else ""))
-        touch.set_scrolling(self.list, on)
+        scripts = self.page.scripts()
+        scripts.clear()
+        added = QWebEngineScript()
+        added.setName("viewdeck")
+        added.setSourceCode(tv.script(on))
+        added.setInjectionPoint(QWebEngineScript.DocumentCreation)
+        added.setWorldId(QWebEngineScript.MainWorld)
+        scripts.insert(added)
 
     def show_help(self):
         HelpDialog(self).exec()
@@ -157,7 +163,8 @@ class MainWindow(QMainWindow):
         QMessageBox.about(self, f"About {APP_NAME}", (
             f"<b>{APP_NAME} {__version__}</b><br>© 2026 O'niel Cole. MIT License.<br>"
             "An independent app, not made or endorsed by YouTube or Google.<br><br>"
-            "YouTube opens in your installed browser with a separate profile per account. "
-            "Viewdeck never sees your password.<br><br>"
+            "Shows YouTube's TV interface. You sign in with a code on Google's own "
+            "page, so Viewdeck never sees your password. TV method adapted from "
+            "VacuumTube (MIT, © shy).<br><br>"
             '<a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a><br>'
             '<a href="http://www.google.com/policies/privacy">Google Privacy Policy</a>'))
