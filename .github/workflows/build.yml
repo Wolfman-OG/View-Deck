@@ -22,12 +22,8 @@ jobs:
       # Linux builds in Ubuntu 22.04 so the .deb works on Mint 21 and newer.
       - name: Build and check .deb
         if: runner.os == 'Linux'
-        env:
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: >
           docker run --rm -v "$PWD:/src" -w /src
-          -e GOOGLE_CLIENT_ID -e GOOGLE_CLIENT_SECRET
           ubuntu:22.04 bash packaging/build_linux.sh
 
       - uses: actions/setup-python@v5
@@ -51,9 +47,6 @@ jobs:
 
       - name: Bundle
         if: runner.os == 'Windows'
-        env:
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: |
           python scripts/make_icons.py
           python scripts/build.py

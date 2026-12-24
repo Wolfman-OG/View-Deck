@@ -29,9 +29,15 @@ QSplitter::handle { background: transparent; }
 """ % (ACCENT, ACCENT)
 
 
+def resolve(choice, app):
+    if choice in _COLORS:
+        return choice
+    return "dark" if app.styleHints().colorScheme() == Qt.ColorScheme.Dark else "light"
+
+
 def apply(app, choice):
     hints = app.styleHints()
-    # Setting the Qt colour scheme also tells youtube.com which theme to use.
+    # Also themes native parts such as dialogs.
     if choice in _COLORS:
         hints.setColorScheme(Qt.ColorScheme.Dark if choice == "dark" else Qt.ColorScheme.Light)
         name = choice

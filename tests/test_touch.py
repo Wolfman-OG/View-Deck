@@ -23,14 +23,12 @@ def test_automatic_follows_hardware_and_override_wins():
     assert touch.enabled("on", mouse) and not touch.enabled("off", screen)
 
 
-def test_scrolling_and_row_height_can_be_toggled():
+def test_scrolling_can_be_toggled():
     app = QApplication.instance() or QApplication([])
     view = QListWidget()
     view.addItem("a")
     touch.set_scrolling(view, True)
-    touch.set_row_height(view, 52)
-    assert QScroller.hasScroller(view.viewport()) and view.item(0).sizeHint().height() == 52
+    assert QScroller.hasScroller(view.viewport())
     touch.set_scrolling(view, False)
-    touch.set_row_height(view, None)
-    assert not view.item(0).sizeHint().isValid()
+    assert view.verticalScrollMode() == view.ScrollMode.ScrollPerItem
     assert app

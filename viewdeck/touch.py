@@ -34,9 +34,3 @@ def set_scrolling(view, on):
         QScroller.grabGesture(view.viewport(), QScroller.TouchGesture)
     else:
         QScroller.ungrabGesture(view.viewport())
-
-
-def set_row_height(view, height):
-    """height=None restores the default row size."""
-    for index in range(view.count()):
-        view.item(index).setSizeHint(QSize(0, height) if height else QSize())

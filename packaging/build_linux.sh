@@ -23,5 +23,6 @@ python scripts/make_icons.py
 python scripts/build.py
 bash packaging/build_deb.sh "$VERSION"
 
-apt-get install -y ./dist/installers/*.deb
-QTWEBENGINE_CHROMIUM_FLAGS=--no-sandbox timeout 90 xvfb-run -a viewdeck --smoke-test
+# The browser is only recommended; CI does not need it.
+apt-get install -y --no-install-recommends ./dist/installers/*.deb
+timeout 90 xvfb-run -a viewdeck --smoke-test

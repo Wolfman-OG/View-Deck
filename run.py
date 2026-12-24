@@ -1,4 +1,4 @@
-"""Entry point. `--smoke-test` builds the window and exits (used by CI)."""
+"""Entry point. Opens YouTube on start. `--smoke-test` only builds the window (CI)."""
 import sys
 
 from PySide6.QtCore import QTimer
@@ -20,6 +20,8 @@ def main():
     window.show()
     if "--smoke-test" in sys.argv:
         QTimer.singleShot(3000, app.quit)
+    else:
+        QTimer.singleShot(0, window.open_youtube)
     return app.exec()
 
 
