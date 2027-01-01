@@ -8,15 +8,12 @@ YouTube's terms. It does not block ads or skip sponsor segments.
 
 See [HELP.md](HELP.md), [PRIVACY.md](PRIVACY.md) and [BUILD_PLAN.md](BUILD_PLAN.md).
 
-## Run from source
-
-    npm ci
-    npm start
-
 ## Build
 
-Pushes to `main` and pull requests build both installers (Actions tab,
-"Artifacts"). A `v*` tag also publishes a release.
+- [Linux guide](BUILD_LINUX.md)
+- [Windows guide](BUILD_WINDOWS.md)
+
+There is no macOS build.
 
 ## License
 
