@@ -1,0 +1,56 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:windows
+      - name: Start the Windows app
+        shell: pwsh
+        run: |
+          $app = Start-Process dist\win-unpacked\Viewdeck.exe -ArgumentList '--smoke-test','--disable-gpu' -PassThru
+          if (-not $app.WaitForExit(90000)) { $app.Kill(); throw "Smoke test timed out" }
+          if ($app.ExitCode -ne 0) { throw "Smoke test failed with $($app.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-Windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-Windows
+          path: files
+      # The Linux and Windows workflows share one release, so either may create it.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$REPO" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --repo "$REPO" --generate-notes ||
+            gh release view "$GITHUB_REF_NAME" --repo "$REPO" >/dev/null
+          gh release upload "$GITHUB_REF_NAME" files/* --clobber --repo "$REPO"

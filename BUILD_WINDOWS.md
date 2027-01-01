@@ -5,7 +5,7 @@ For 64-bit Windows 10 or 11.
 ## Option A: let GitHub build it (nothing to install)
 
 1. Open <https://github.com/Wolfman-OG/View-Deck> and choose **Actions**.
-2. Open the newest successful **Build installers** run.
+2. Open the newest successful **Build Windows installer** run.
 3. Under **Artifacts**, download **installer-Windows** and unzip it.
 
 A build starts for each push to `main` and each pull request update.
@@ -21,9 +21,6 @@ Install **Node.js 24** from <https://nodejs.org> and **Git** from
 
     git clone https://github.com/Wolfman-OG/View-Deck.git
     cd View-Deck
-    git checkout mint21-build
-
-Skip the last line once that branch has been merged into `main`.
 
 ### 3. Build
 
@@ -61,6 +58,6 @@ Uninstall from **Settings > Apps > Installed apps**.
 2. On GitHub, choose **Releases > Draft a new release**.
 3. Create a tag such as `v0.4.0` on the branch you are releasing, then publish.
 
-GitHub builds both installers and attaches them to that release.
+Both workflows run and attach their installers to that release.
 
 See also [BUILD_LINUX.md](BUILD_LINUX.md).
