@@ -1,0 +1,73 @@
+{
+    "name": "viewdeck",
+    "version": "0.4.0",
+    "description": "YouTube's TV interface as a desktop app",
+    "main": "src/index.js",
+    "scripts": {
+        "start": "electron .",
+        "test": "node --test",
+        "build:linux": "electron-builder --linux deb --x64 --publish never",
+        "build:windows": "electron-builder --win nsis --x64 --publish never"
+    },
+    "keywords": [],
+    "author": {
+        "name": "O'niel Cole",
+        "email": "oniel_cole@yahoo.com"
+    },
+    "license": "SEE LICENSE IN LICENSE",
+    "desktopName": "viewdeck.desktop",
+    "build": {
+        "appId": "io.github.wolfman_og.viewdeck",
+        "productName": "Viewdeck",
+        "copyright": "Copyright (c) 2026-2027 O'niel Cole",
+        "files": [
+            "src/**",
+            "locale/*.json",
+            "assets/icon.png",
+            "docs/images/*.png",
+            "package.json",
+            "LICENSE",
+            "NOTICE",
+            "THIRD_PARTY.md"
+        ],
+        "extraFiles": [
+            "LICENSE",
+            "NOTICE",
+            "THIRD_PARTY.md"
+        ],
+        "linux": {
+            "icon": "assets/icon.png",
+            "executableName": "viewdeck",
+            "category": "AudioVideo",
+            "synopsis": "YouTube's TV interface as a desktop app",
+            "maintainer": "O'niel Cole <oniel_cole@yahoo.com>",
+            "syncDesktopName": true
+        },
+        "deb": {
+            "artifactName": "viewdeck_${version}_amd64.deb",
+            "packageName": "viewdeck",
+            "fpm": [
+                "build/copyright=/usr/share/doc/viewdeck/copyright"
+            ]
+        },
+        "win": {
+            "icon": "assets/icon.png"
+        },
+        "nsis": {
+            "artifactName": "Viewdeck-Setup-${version}.exe",
+            "oneClick": false,
+            "allowToChangeInstallationDirectory": true,
+            "perMachine": false,
+            "license": "build/license.txt"
+        }
+    },
+    "devDependencies": {
+        "electron": "^45.7.0",
+        "electron-builder": "^26.18.0"
+    },
+    "dependencies": {
+        "chokidar": "^6.0.1",
+        "string-argv": "^0.3.2"
+    },
+    "homepage": "https://github.com/Wolfman-OG/View-Deck"
+}

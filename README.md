@@ -1,32 +1,27 @@
 # Viewdeck
 
-A Python (PySide6) app that shows YouTube's TV interface in its own window:
-sign in with a code, switch accounts, browse with arrow keys, watch full screen.
-Installers: Windows `.exe`, Linux `.deb` (Mint 21 and newer).
+YouTube's TV interface as a desktop app for Linux (`.deb`) and Windows (`.exe`),
+built on [VacuumTube](https://github.com/shy1132/VacuumTube) with Electron.
 
-No other browser, Google Cloud project, API key or secrets are needed.
+It is unofficial: YouTube could block it at any time, and using it may breach
+YouTube's terms. It does not block ads or skip sponsor segments.
 
-The method comes from [VacuumTube](https://github.com/shy1132/VacuumTube). It is
-unofficial: YouTube can change or block it at any time.
-
-See [HELP.md](HELP.md), [BUILD_PLAN.md](BUILD_PLAN.md), [PRIVACY.md](PRIVACY.md),
-[LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
+See [HELP.md](HELP.md), [PRIVACY.md](PRIVACY.md) and [BUILD_PLAN.md](BUILD_PLAN.md).
 
 ## Run from source
 
-    python -m venv .venv
-    . .venv/bin/activate          # Windows: .venv\Scripts\activate
-    pip install -r requirements.txt
-    python run.py
+    npm ci
+    npm start
 
-## Build on GitHub
+## Build
 
-Each push to `main` or a pull request builds both installers (Actions tab,
-"Artifacts"). To publish a release, set `__version__` in `viewdeck/__init__.py`,
-then push a matching tag such as `v0.3.0`.
+Pushes to `main` and pull requests build both installers (Actions tab,
+"Artifacts"). A `v*` tag also publishes a release.
 
-The unsigned Windows installer shows a SmartScreen warning ("More info" >
-"Run anyway").
+## License
 
-Keep "YouTube" and "YT" out of the app name. Do not add downloading or ad
-blocking; YouTube's terms forbid them.
+Copyright (c) 2026-2027 O'niel Cole <oniel_cole@yahoo.com> (https://github.com/Wolfman-OG/View-Deck)
+
+Free for noncommercial use under [PolyForm Noncommercial 1.0.0](LICENSE).
+Commercial use needs a paid license: oniel_cole@yahoo.com. Code from VacuumTube
+remains under its MIT license, see [NOTICE](NOTICE).

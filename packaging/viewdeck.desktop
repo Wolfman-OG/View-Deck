@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Viewdeck
-Comment=Watch YouTube with a TV-style interface
-Exec=/usr/bin/viewdeck
-Icon=viewdeck
-Terminal=false
-Categories=AudioVideo;Video;
-StartupWMClass=viewdeck

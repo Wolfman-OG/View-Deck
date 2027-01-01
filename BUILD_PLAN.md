@@ -1,37 +1,17 @@
 # Viewdeck build plan
 
-## Goal
-
-YouTube as a desktop app on Windows and Linux Mint 21 and newer, with a TV look,
-accounts inside the app, and touchscreen support.
-
 ## Design
 
-A PySide6 window with Qt WebEngine loads `youtube.com/tv` and identifies itself
-as a TV app, as VacuumTube does. YouTube's TV interface provides code sign-in,
-account switching and arrow-key navigation. No Google API setup is needed.
+Electron app based on VacuumTube 2.1.3. `src/index.js` opens `youtube.com/tv`
+as a TV app; `src/preload/` adds to the page; `src/menu.js` adds Viewdeck's menu,
+themes, touch mode and Esc handling.
 
-## Program outline
+Changed from VacuumTube: name and icon, menu bar, themes, help, touch mode;
+removed ad blocking, SponsorBlock and the auto-updater.
 
-| File | Job |
-|---|---|
-| `run.py` | Starts the app; `--smoke-test` for CI |
-| `viewdeck/ui.py` | Window, menus, full screen |
-| `viewdeck/tv.py`, `tv.js` | TV identity and additions to the page |
-| `viewdeck/external.py` | Opens links in the system browser |
-| `viewdeck/theme.py`, `touch.py` | Look and touch layout |
-| `viewdeck/helpview.py`, `config.py` | Help window and settings |
+## To test on a real computer
 
-## To test on real YouTube
-
-- [ ] Home screen loads and video plays
-- [ ] Code sign-in, account switching, still signed in after restart
-- [ ] Arrow keys, F11 and Esc
+- [ ] Video plays; code sign-in works and survives a restart
+- [ ] Arrow keys, F11, Esc
 - [ ] Windows installer
 - [ ] Touchscreen laptop
-
-## Before public release
-
-- [ ] Third-party licence texts (see `THIRD_PARTY.md`)
-- [ ] Decide whether the unofficial TV method is acceptable: it may breach
-      YouTube's terms
