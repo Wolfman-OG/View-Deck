@@ -1,6 +1,6 @@
 {
     "name": "viewdeck",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "description": "YouTube's TV interface as a desktop app",
     "main": "src/index.js",
     "scripts": {

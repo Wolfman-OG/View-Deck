@@ -94,7 +94,9 @@ function refresh() {
 
     electron.nativeTheme.themeSource = [ 'dark', 'light', 'system' ].includes(options.getConfig().theme) ? options.getConfig().theme : 'dark'
     electron.Menu.setApplicationMenu(electron.Menu.buildFromTemplate(template()))
-    options.window.setMenuBarVisibility(!options.window.isFullScreen())
+    //the menu stays hidden until alt is pressed: a visible bar makes youtube's 16:9 screen too short
+    options.window.setAutoHideMenuBar(true)
+    options.window.setMenuBarVisibility(false)
 }
 
 function attach(next) {
@@ -102,7 +104,7 @@ function attach(next) {
     const { window } = options;
 
     window.on('enter-full-screen', () => window.setMenuBarVisibility(false))
-    window.on('leave-full-screen', () => window.setMenuBarVisibility(true))
+    window.on('leave-full-screen', () => window.setMenuBarVisibility(false))
 
     //esc leaves full screen. outside full screen it reaches youtube as "back"
     window.webContents.on('before-input-event', (event, input) => {

@@ -7,6 +7,8 @@ The screenshot shows a placeholder where YouTube's screen appears.
 Viewdeck shows YouTube's TV screen. It is unofficial: YouTube could block it at
 any time, and using it may breach YouTube's terms.
 
+Press **Alt** to show the menu bar (Account, View, Help).
+
 ## Sign in
 
 1. In YouTube's side menu, choose **Sign in**. A code appears.
